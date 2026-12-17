@@ -2,6 +2,7 @@
 
 import React from "react";
 import { EXERCISES } from "@/lib/exercises";
+import { lockScroll } from "@/lib/scroll-lock";
 
 const PAGE = 30;
 
@@ -92,13 +93,7 @@ const PickerSheet = (props: Props) => {
   };
 
   // Lock page scroll behind the sheet
-  React.useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
+  React.useEffect(() => lockScroll(), []);
 
   const targetMuscles = React.useMemo(
     () => ["All", ...Array.from(new Set(EXERCISES.map((e) => e.targetMuscle).filter(Boolean)))],
@@ -161,7 +156,7 @@ const PickerSheet = (props: Props) => {
   );
 
   return (
-    <div data-ptr-ignore className="fixed inset-0 z-[60] flex flex-col justify-end" onClick={() => requestClose()}>
+    <div data-ptr-ignore className="fixed inset-0 z-[80] flex flex-col justify-end" onClick={() => requestClose()}>
       <div ref={backdropRef} onAnimationEnd={endAnimation} className="absolute inset-0 animate-fade-in bg-black/50" />
       <div
         ref={sheetRef}

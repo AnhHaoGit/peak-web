@@ -29,11 +29,15 @@ export function RouteTransition({ children }: { children: React.ReactNode }) {
 
 function Screen({ pathname, children }: { pathname: string; children: React.ReactNode }) {
   // Decided once, when this screen mounts.
-  const [kind] = React.useState(() => {
-    const back = goingBack;
+  const [{ kind, back }] = React.useState(() => {
+    const wasBack = goingBack;
     goingBack = false;
-    return back || TAB_ROOTS.has(pathname) ? "animate-page-in" : "animate-push-in";
+    return { back: wasBack, kind: wasBack || TAB_ROOTS.has(pathname) ? "animate-page-in" : "animate-push-in" };
   });
+  // A new screen starts at the top; going back keeps the browser's restored position.
+  React.useLayoutEffect(() => {
+    if (!back) window.scrollTo(0, 0);
+  }, [back]);
   return (
     <div data-route className={kind} style={{ animationFillMode: "backwards" }}>
       {children}

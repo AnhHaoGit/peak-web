@@ -6,3 +6,13 @@ export const suggestedNames = [
   "Shoulder Day", "Core Day", "Glute Day", "Stretching", "Cardio",
   "Upper Body", "Lower Body", "Full Body", "Mobility", "PR Attempt",
 ];
+
+/** The device's IANA timezone, e.g. "Asia/Ho_Chi_Minh". */
+export const localTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/**
+ * Sessions list URL. Sending the timezone lets the server create today's
+ * weekly-plan sessions before answering.
+ */
+export const sessionsUrl = () =>
+  `${BASE_URL}/api/database/workout-sessions?tz=${encodeURIComponent(localTimeZone())}`;

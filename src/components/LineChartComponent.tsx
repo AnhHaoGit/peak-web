@@ -15,7 +15,16 @@ const CHART_HEIGHT = 220;
 const SPACING = 64;
 
 /** Single-series area chart; tap a point to show the value card below (like the iOS app). */
-const LineChartComponent = ({ data, unit }: { data: StatisticsDataPoint[]; unit: string }) => {
+const LineChartComponent = ({
+  data,
+  unit,
+  fitDomain = false,
+}: {
+  data: StatisticsDataPoint[];
+  unit: string;
+  /** zoom the Y axis to the data (for small changes like body weight) instead of starting at 0 */
+  fitDomain?: boolean;
+}) => {
   const [focused, setFocused] = React.useState<StatisticsDataPoint | null>(null);
   const width = Math.max(300, 32 + 48 + data.length * SPACING);
 
@@ -40,7 +49,21 @@ const LineChartComponent = ({ data, unit }: { data: StatisticsDataPoint[]; unit:
           </defs>
           <CartesianGrid stroke="transparent" />
           <XAxis dataKey="label" stroke={COLORS.border} tick={{ fill: COLORS.textSecondary, fontSize: 10 }} />
-          <YAxis width={48} stroke={COLORS.border} tick={{ fill: COLORS.textSecondary, fontSize: 10 }} tickCount={5} />
+          <YAxis
+            width={48}
+            stroke={COLORS.border}
+            tick={{ fill: COLORS.textSecondary, fontSize: 10 }}
+            tickCount={5}
+            domain={
+              fitDomain
+                ? [
+                    (min: number) => Math.floor(min - Math.max(1, Math.abs(min) * 0.03)),
+                    (max: number) => Math.ceil(max + Math.max(1, Math.abs(max) * 0.03)),
+                  ]
+                : undefined
+            }
+            allowDecimals={false}
+          />
           <Tooltip content={() => null} cursor={{ stroke: COLORS.border, strokeOpacity: 0.6 }} />
           <Area
             type="monotone"
@@ -48,6 +71,7 @@ const LineChartComponent = ({ data, unit }: { data: StatisticsDataPoint[]; unit:
             stroke={COLORS.accent}
             strokeWidth={3}
             fill="url(#fill)"
+            baseValue={fitDomain ? "dataMin" : undefined}
             dot={{ r: 4, fill: COLORS.accent, stroke: COLORS.accent }}
             activeDot={{ r: 6, fill: COLORS.accent, stroke: COLORS.accent }}
             isAnimationActive={false}

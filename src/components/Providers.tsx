@@ -6,6 +6,7 @@ import { UserProvider } from "@/context/user";
 import { WorkoutSessionsProvider } from "@/context/workout-sessions";
 import { NetworkProvider } from "@/context/network";
 import { Toaster } from "./Toaster";
+import { ServiceWorkerRegister } from "./ServiceWorkerRegister";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -18,6 +19,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         </UserProvider>
       </AuthProvider>
       <Toaster />
+      <ServiceWorkerRegister />
     </SessionProvider>
   );
 }

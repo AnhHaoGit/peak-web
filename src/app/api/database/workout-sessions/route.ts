@@ -1,10 +1,19 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db";
+import { materializeTodaysPlan } from "@/lib/weekly-plan";
 import { readJson, withAuth } from "@/lib/with-auth";
+import { isValidTimeZone } from "@/lib/zoned-time";
 
-export const GET = withAuth(async (_req, user) => {
+export const GET = withAuth(async (req, user) => {
   try {
     const db = await getDb();
+    // The web app sends its timezone: create today's weekly-plan sessions first.
+    const tz = req.nextUrl.searchParams.get("tz");
+    if (isValidTimeZone(tz)) {
+      const doc = await db.collection("users").findOne({ sub: user.sub }, { projection: { weeklyPlan: 1, timezone: 1 } });
+      if (doc && doc.timezone !== tz) await db.collection("users").updateOne({ sub: user.sub }, { $set: { timezone: tz } });
+      await materializeTodaysPlan(db, user.sub, doc?.weeklyPlan, tz);
+    }
     const sessions = await db
       .collection("workoutSessions")
       .find({ userId: user.sub })

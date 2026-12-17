@@ -4,7 +4,7 @@ import React from "react";
 import PullToRefreshComponent from "@/components/PullToRefreshComponent";
 import { SessionCard } from "@/components/SessionCard";
 import { SymbolView } from "@/components/SymbolView";
-import { BASE_URL } from "@/lib/constants";
+import { BASE_URL, sessionsUrl } from "@/lib/constants";
 import showToast from "@/lib/toast";
 import type { WorkoutSession } from "@/lib/types";
 import { useAuth } from "@/context/auth";
@@ -70,7 +70,7 @@ export default function Calendar() {
     if (!user) return;
     (async () => {
       try {
-        const response = await fetchWithAuth(`${BASE_URL}/api/database/workout-sessions`, { method: "GET" });
+        const response = await fetchWithAuth(sessionsUrl(), { method: "GET" });
         if (!response.ok) throw new Error();
         saveWorkoutSessions(await response.json());
       } catch (error) {

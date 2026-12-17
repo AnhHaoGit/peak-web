@@ -4,7 +4,7 @@ import React from "react";
 import { useAuth } from "@/context/auth";
 import { useUser } from "@/context/user";
 import { useWorkoutSessions } from "@/context/workout-sessions";
-import { BASE_URL } from "@/lib/constants";
+import { BASE_URL, sessionsUrl } from "@/lib/constants";
 import showToast from "@/lib/toast";
 
 const THRESHOLD = 72; // px of (resisted) pull needed to refresh
@@ -37,7 +37,7 @@ const PullToRefreshComponent = ({ children }: { children: React.ReactNode }) => 
     try {
       const [userResponse, sessionsResponse] = await Promise.all([
         fetchWithAuth(`${BASE_URL}/api/database/user`, { method: "GET" }),
-        fetchWithAuth(`${BASE_URL}/api/database/workout-sessions`, { method: "GET" }),
+        fetchWithAuth(sessionsUrl(), { method: "GET" }),
       ]);
       if (userResponse.ok) updateUserData(await userResponse.json());
       if (sessionsResponse.ok) saveWorkoutSessions(await sessionsResponse.json());

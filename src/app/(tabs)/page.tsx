@@ -7,16 +7,18 @@ import WeeklyStreak from "@/components/WeeklyStreak";
 import { SessionCard } from "@/components/SessionCard";
 import { Spinner } from "@/components/Spinner";
 import { SymbolView } from "@/components/SymbolView";
-import { BASE_URL } from "@/lib/constants";
+import { BASE_URL, sessionsUrl } from "@/lib/constants";
 import showToast from "@/lib/toast";
 import { useAuth } from "@/context/auth";
 import { useUser } from "@/context/user";
 import { useWorkoutSessions } from "@/context/workout-sessions";
+import { useDisplayProfile } from "@/hooks/use-user-data";
 
 export default function HomeScreen() {
   const { user, isLoading, fetchWithAuth } = useAuth();
   const { userData, updateUserData } = useUser();
   const { workoutSessions, saveWorkoutSessions, deleteWorkoutSession } = useWorkoutSessions();
+  const profile = useDisplayProfile();
 
   const todaySessions = React.useMemo(() => {
     const today = new Date();
@@ -52,7 +54,7 @@ export default function HomeScreen() {
     if (!user || workoutSessions.length > 0) return;
     (async () => {
       try {
-        const response = await fetchWithAuth(`${BASE_URL}/api/database/workout-sessions`, { method: "GET" });
+        const response = await fetchWithAuth(sessionsUrl(), { method: "GET" });
         if (response.ok) saveWorkoutSessions(await response.json());
       } catch (error) {
         console.error("Failed to load workout sessions", error);
@@ -92,19 +94,17 @@ export default function HomeScreen() {
           <div className="flex aspect-square h-[90px] items-center justify-center rounded-full border-2 border-primary bg-background">
             <div className="flex h-[90%] w-[90%] items-center justify-center rounded-full border-2 bg-primary">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {user.picture && <img src={user.picture} alt="" referrerPolicy="no-referrer" className="h-full w-full rounded-full object-cover" />}
+              {profile.picture && <img src={profile.picture} alt="" referrerPolicy="no-referrer" className="h-full w-full rounded-full object-cover" />}
             </div>
           </div>
           <div className="flex flex-col gap-1">
             <span className="font-sans-regular text-lg text-text-secondary">Welcome back !</span>
-            <span className="font-sans-bold text-3xl text-text-primary">{user.name}</span>
+            <span className="font-sans-bold text-3xl text-text-primary">{profile.name}</span>
           </div>
         </div>
-        {userData?.routine === "daily" && (
-          <Link href="/add-workout-session" aria-label="Add workout session" className="pressable -m-2 animate-pop p-2">
-            <SymbolView name="plus" weight="bold" size={30} />
-          </Link>
-        )}
+        <Link href="/add-workout-session" aria-label="Add workout session" className="pressable -m-2 animate-pop p-2">
+          <SymbolView name="plus" weight="bold" size={30} />
+        </Link>
       </div>
 
       <div className="stagger animate-fade-up" style={{ "--i": 1 } as React.CSSProperties}>
@@ -116,7 +116,7 @@ export default function HomeScreen() {
         {todaySessions.length === 0 ? (
           <div className="rounded-3xl border-2 border-primary bg-background/70 p-4">
             <p className="font-sans-regular text-text-secondary">
-              No workouts scheduled for today. Create one with the plus button.
+              No workouts scheduled for today. Create one with the plus button, or set up a weekly plan in Profile.
             </p>
           </div>
         ) : (
