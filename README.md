@@ -35,3 +35,8 @@ as `userId`, exactly like the iOS app's backend.
 
 `src/data/exercises-*.json` is generated from the iOS app's
 `../peak/src/constants/exercises.ts`. Regenerate with `npm run exercises`.
+
+Icons: Apple's SF Symbols may only be used in apps for Apple platforms, so the
+web uses SF Symbols look-alikes from Framework7 Icons (MIT), generated into
+`src/components/symbols.generated.ts` by `npm run symbols`. Symbols missing
+from that set are drawn in `src/components/SymbolView.tsx`.

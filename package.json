@@ -7,11 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "exercises": "node scripts/build-exercises.mjs"
+    "exercises": "node scripts/build-exercises.mjs",
+    "symbols": "node scripts/build-symbols.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
-    "lucide-react": "^1.94.0",
     "mongodb": "^7.10.1",
     "next": "16.5.3",
     "next-auth": "^4.24.15",
@@ -28,6 +28,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "framework7-icons": "^5.0.5",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

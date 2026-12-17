@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import Link from "next/link";
 import PullToRefreshComponent from "@/components/PullToRefreshComponent";
 import WeeklyStreak from "@/components/WeeklyStreak";
@@ -21,11 +22,12 @@ export default function StatisticsScreen() {
       <h1 className="mb-5 font-sans-bold text-3xl text-text-primary">Statistics</h1>
       <WeeklyStreak workoutSessions={workoutSessions} />
       <h2 className="mb-3 font-sans-semibold text-lg text-text-primary">Breakdown</h2>
-      {NAV_ITEMS.map((item) => (
+      {NAV_ITEMS.map((item, i) => (
         <Link
           key={item.key}
+          style={{ "--i": i + 2 } as React.CSSProperties}
           href={`/statistics/${item.key}`}
-          className="mb-3 flex flex-row items-center gap-3 rounded-3xl border-2 border-primary bg-background/80 p-4 active:opacity-80"
+          className="stagger mb-3 flex animate-fade-up flex-row items-center gap-3 rounded-3xl border-2 border-primary bg-background/80 p-4 active:opacity-80 transition-transform duration-200 ease-ios active:scale-[0.98]"
         >
           <span className="flex h-11 w-11 items-center justify-center rounded-full border border-primary bg-primary/10">
             <SymbolView name={item.icon} size={20} />

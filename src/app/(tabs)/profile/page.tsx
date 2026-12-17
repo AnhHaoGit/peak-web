@@ -19,7 +19,7 @@ const informationOptions = [
 ];
 
 const rowClass =
-  "flex w-full flex-row items-center justify-between rounded-full border-2 border-primary bg-background/80 px-4 py-4 active:opacity-80";
+  "flex w-full flex-row items-center justify-between rounded-full border-2 border-primary bg-background/80 px-4 py-4 active:opacity-80 transition-transform duration-200 ease-ios active:scale-[0.98]";
 
 const RowContent = ({ symbolName, title }: { symbolName: string; title: string }) => (
   <>
@@ -68,12 +68,12 @@ export default function ProfileScreen() {
           <button
             type="button"
             onClick={signOut}
-            className="flex w-full flex-row items-center justify-between border-b border-primary px-4 py-4 active:opacity-80"
+            className="flex w-full flex-row items-center justify-between border-b border-primary px-4 py-4 active:opacity-80 transition-transform duration-200 ease-ios active:scale-[0.98]"
           >
             <RowContent symbolName="rectangle.portrait.and.arrow.right" title="Sign out" />
           </button>
           {/* TODO (same as iOS app): delete account */}
-          <button type="button" className="flex w-full flex-row items-center justify-between px-4 py-4 active:opacity-80">
+          <button type="button" className="flex w-full flex-row items-center justify-between px-4 py-4 active:opacity-80 transition-transform duration-200 ease-ios active:scale-[0.98]">
             <span className="flex flex-row items-center justify-center gap-3">
               <SymbolView name="trash.fill" tintColor="#ff5050" weight="bold" size={18} />
               <span className="font-sans-semibold text-lg text-accent-1">Delete account</span>

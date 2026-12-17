@@ -37,6 +37,60 @@ const PickerSheet = (props: Props) => {
   const [limit, setLimit] = React.useState(PAGE);
   const sentinel = React.useRef<HTMLDivElement>(null);
 
+  // ---- open / close animation + drag-down-to-dismiss (like an iOS sheet) ----
+  const sheetRef = React.useRef<HTMLDivElement>(null);
+  const backdropRef = React.useRef<HTMLDivElement>(null);
+  const closingRef = React.useRef(false);
+  const drag = React.useRef<{ y: number; t: number; dy: number } | null>(null);
+
+  const setSheet = (y: number, animate: boolean) => {
+    const sheet = sheetRef.current;
+    const backdrop = backdropRef.current;
+    if (!sheet || !backdrop) return;
+    sheet.style.transition = animate ? "transform .38s var(--ease-ios)" : "none";
+    sheet.style.transform = y ? `translate3d(0, ${y}px, 0)` : "";
+    backdrop.style.transition = animate ? "opacity .38s var(--ease-ios)" : "none";
+    backdrop.style.opacity = String(Math.max(0, 1 - y / (sheet.offsetHeight || 1)));
+  };
+
+  // Hand transform/opacity back to inline styles once the entrance animation ends
+  const endAnimation = (e: React.AnimationEvent<HTMLElement>) => {
+    if (e.target === e.currentTarget) e.currentTarget.style.animation = "none";
+  };
+
+  /** Slide the sheet away, then run `after` (defaults to onClose). */
+  const requestClose = (after: () => void = onClose) => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setSheet(sheetRef.current?.offsetHeight ?? 600, true);
+    setTimeout(after, 300);
+  };
+
+  const onDragStart = (e: React.PointerEvent) => {
+    if ((e.target as Element).closest("button")) return;
+    drag.current = { y: e.clientY, t: e.timeStamp, dy: 0 };
+    try {
+      (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    } catch {
+      // pointer already gone; dragging still works while it stays over the header
+    }
+  };
+  const onDragMove = (e: React.PointerEvent) => {
+    if (!drag.current) return;
+    const dy = e.clientY - drag.current.y;
+    // pulling up past the top only gives a little (rubber band)
+    drag.current.dy = dy;
+    setSheet(dy > 0 ? dy : -Math.sqrt(-dy) * 2, false);
+  };
+  const onDragEnd = (e: React.PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    const velocity = d.dy / Math.max(1, e.timeStamp - d.t); // px/ms
+    if (d.dy > 140 || (d.dy > 60 && velocity > 0.5)) requestClose();
+    else setSheet(0, true);
+  };
+
   // Lock page scroll behind the sheet
   React.useEffect(() => {
     const prev = document.body.style.overflow;
@@ -85,9 +139,9 @@ const PickerSheet = (props: Props) => {
   const handleConfirm = () => {
     if (props.mode === "single") {
       const chosen = EXERCISES.find((e) => e.id === pendingIds[0]);
-      if (chosen) props.onSelectExercise({ id: chosen.id, name: chosen.name });
+      if (chosen) requestClose(() => props.onSelectExercise({ id: chosen.id, name: chosen.name }));
     } else {
-      props.onConfirm(pendingIds);
+      requestClose(() => props.onConfirm(pendingIds));
     }
   };
 
@@ -107,19 +161,34 @@ const PickerSheet = (props: Props) => {
   );
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col justify-end bg-black/40" onClick={onClose}>
+    <div data-ptr-ignore className="fixed inset-0 z-[60] flex flex-col justify-end" onClick={() => requestClose()}>
+      <div ref={backdropRef} onAnimationEnd={endAnimation} className="absolute inset-0 animate-fade-in bg-black/50" />
       <div
+        ref={sheetRef}
+        onAnimationEnd={endAnimation}
+        role="dialog"
+        aria-modal="true"
         onClick={(e) => e.stopPropagation()}
-        className="mx-auto flex max-h-[92dvh] w-full max-w-md animate-[sheet-up_.25s_ease-out] flex-col rounded-t-[28px] border border-primary bg-background p-4"
+        className="relative mx-auto flex max-h-[92dvh] w-full max-w-md animate-sheet-up flex-col rounded-t-[28px] border border-primary bg-background px-4 pb-4"
         style={{ paddingBottom: "max(env(safe-area-inset-bottom), 16px)" }}
       >
-        <div className="mb-3 flex flex-row items-center justify-between">
-          <h2 className="font-sans-semibold text-xl text-text-primary">
-            {single ? "Select exercise" : "Choose exercises"}
-          </h2>
-          <button type="button" onClick={onClose} className="font-sans-semibold text-base text-accent-2">
-            Close
-          </button>
+        {/* grabber + header: drag down to dismiss */}
+        <div
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
+          className="-mx-4 mb-3 cursor-grab touch-none px-4 pt-2"
+        >
+          <div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-[#3a3a3a]" />
+          <div className="flex flex-row items-center justify-between">
+            <h2 className="font-sans-semibold text-xl text-text-primary">
+              {single ? "Select exercise" : "Choose exercises"}
+            </h2>
+            <button type="button" onClick={() => requestClose()} className="pressable font-sans-semibold text-base text-accent-2">
+              Close
+            </button>
+          </div>
         </div>
 
         <input
@@ -147,7 +216,7 @@ const PickerSheet = (props: Props) => {
                 type="button"
                 key={exercise.id}
                 onClick={() => toggle(exercise.id)}
-                className={`mb-3 w-full rounded-2xl border p-3 text-left ${
+                className={`mb-3 w-full rounded-2xl border p-3 text-left transition-[background-color,border-color,transform] duration-200 active:scale-[0.98] ${
                   selected ? "border-accent-2 bg-accent-2/10" : "border-primary bg-background"
                 }`}
               >
@@ -173,14 +242,13 @@ const PickerSheet = (props: Props) => {
           type="button"
           onClick={handleConfirm}
           disabled={single && pendingIds.length === 0}
-          className={`mt-4 rounded-full px-4 py-3 ${single && pendingIds.length === 0 ? "bg-primary opacity-50" : "bg-accent-2"}`}
+          className={`pressable mt-4 rounded-full px-4 py-3 ${single && pendingIds.length === 0 ? "bg-primary opacity-50" : "bg-accent-2"}`}
         >
           <span className="font-sans-semibold text-base text-background">
             {single ? "Select exercise" : "Add selected exercises"}
           </span>
         </button>
       </div>
-      <style>{`@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}`}</style>
     </div>
   );
 };

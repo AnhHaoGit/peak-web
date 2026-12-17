@@ -14,7 +14,7 @@ export default function SignIn() {
       <button
         type="button"
         onClick={signIn}
-        className="mt-15 flex flex-row items-center justify-center gap-4 rounded-2xl bg-white px-8 py-4 active:opacity-80"
+        className="mt-15 flex flex-row items-center justify-center gap-4 rounded-2xl bg-white px-8 py-4 active:opacity-80 transition-transform duration-200 ease-ios active:scale-95"
       >
         <GoogleIcon />
         <span className="font-sans-semibold text-xl text-black">Sign in with Google</span>

@@ -100,7 +100,7 @@ export default function ExercisesScreen() {
           <Link
             key={item.id}
             href={`/exercises/${item.id}`}
-            className="mb-4 block overflow-hidden rounded-3xl border border-primary bg-background/90 p-3 active:opacity-80"
+            className="mb-4 block animate-fade-up overflow-hidden rounded-3xl border border-primary bg-background/90 p-3 active:opacity-80 transition-transform duration-200 ease-ios active:scale-[0.98]"
           >
             <div className="flex flex-row items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}

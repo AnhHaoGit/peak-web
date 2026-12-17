@@ -13,7 +13,25 @@ const STYLE = {
 /** Same look as the iOS app's toastConfig in app/_layout.tsx */
 export function Toaster() {
   const [toast, setToast] = React.useState<ToastItem | null>(null);
-  React.useEffect(() => subscribeToast(setToast), []);
+  const [leaving, setLeaving] = React.useState(false);
+  React.useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = subscribeToast((next) => {
+      clearTimeout(timer);
+      if (next) {
+        setLeaving(false);
+        setToast(next);
+      } else {
+        // play the exit animation before unmounting
+        setLeaving(true);
+        timer = setTimeout(() => setToast(null), 250);
+      }
+    });
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, []);
 
   if (!toast) return null;
   const s = STYLE[toast.type] ?? STYLE.errorToast;
@@ -26,7 +44,7 @@ export function Toaster() {
       <div
         key={toast.id}
         role="status"
-        className="flex w-[90%] max-w-md animate-[toast-in_.25s_ease-out] items-center gap-3 rounded-3xl border-2 border-primary bg-background px-4 py-3"
+        className={`flex w-[90%] max-w-md items-center ${leaving ? "animate-toast-out" : "animate-toast-in"} gap-3 rounded-3xl border-2 border-primary bg-background px-4 py-3`}
       >
         <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${s.ring}`}>
           <SymbolView name={s.icon} tintColor={s.color} size={16} weight="bold" />
@@ -38,7 +56,6 @@ export function Toaster() {
           ) : null}
         </div>
       </div>
-      <style>{`@keyframes toast-in{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}`}</style>
     </div>
   );
 }

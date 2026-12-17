@@ -34,7 +34,7 @@ export default function NoConnectionScreen() {
         type="button"
         onClick={handleRetry}
         disabled={isRetrying}
-        className="mt-8 rounded-full bg-white px-6 py-3 active:opacity-70"
+        className="mt-8 rounded-full bg-white px-6 py-3 active:opacity-70 transition-transform duration-200 ease-ios active:scale-95"
       >
         <span className="font-sans-semibold text-base text-black">{isRetrying ? "Checking..." : "Try again"}</span>
       </button>

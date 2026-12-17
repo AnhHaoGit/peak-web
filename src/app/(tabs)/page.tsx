@@ -87,7 +87,7 @@ export default function HomeScreen() {
 
   return (
     <PullToRefreshComponent>
-      <div className="mb-6 flex h-[25dvh] w-full flex-row items-center justify-between">
+      <div className="mb-6 flex w-full animate-fade-up flex-row items-center justify-between pt-2">
         <div className="flex flex-row items-center gap-4">
           <div className="flex aspect-square h-[90px] items-center justify-center rounded-full border-2 border-primary bg-background">
             <div className="flex h-[90%] w-[90%] items-center justify-center rounded-full border-2 bg-primary">
@@ -101,15 +101,17 @@ export default function HomeScreen() {
           </div>
         </div>
         {userData?.routine === "daily" && (
-          <Link href="/add-workout-session" aria-label="Add workout session">
+          <Link href="/add-workout-session" aria-label="Add workout session" className="pressable -m-2 animate-pop p-2">
             <SymbolView name="plus" weight="bold" size={30} />
           </Link>
         )}
       </div>
 
-      <WeeklyStreak workoutSessions={workoutSessions} />
+      <div className="stagger animate-fade-up" style={{ "--i": 1 } as React.CSSProperties}>
+        <WeeklyStreak workoutSessions={workoutSessions} />
+      </div>
 
-      <div className="w-full">
+      <div className="stagger w-full animate-fade-up" style={{ "--i": 2 } as React.CSSProperties}>
         <h2 className="mb-3 font-sans-bold text-2xl text-text-primary">Today&apos;s workout</h2>
         {todaySessions.length === 0 ? (
           <div className="rounded-3xl border-2 border-primary bg-background/70 p-4">
@@ -118,8 +120,10 @@ export default function HomeScreen() {
             </p>
           </div>
         ) : (
-          todaySessions.map((session) => (
-            <SessionCard key={session._id} session={session} onDelete={handleDeleteWorkoutSession} />
+          todaySessions.map((session, i) => (
+            <div key={session._id} className="stagger animate-fade-up" style={{ "--i": i + 3 } as React.CSSProperties}>
+              <SessionCard session={session} onDelete={handleDeleteWorkoutSession} />
+            </div>
           ))
         )}
       </div>

@@ -6,15 +6,28 @@ import { useUser } from "@/context/user";
 import { useWorkoutSessions } from "@/context/workout-sessions";
 import { BASE_URL } from "@/lib/constants";
 import showToast from "@/lib/toast";
-import { Spinner } from "./Spinner";
 
-const THRESHOLD = 70;
+const THRESHOLD = 72; // px of (resisted) pull needed to refresh
+const HOLD = 56; // where the content rests while refreshing
+const MAX = 140;
+const MIN_SPIN_MS = 600; // keep the spinner long enough to read as a refresh
 
-/** Touch pull-to-refresh that reloads user data + sessions, like the iOS RefreshControl. */
+/** iOS-like rubber band: moves 1:1 at first, then gets heavier. */
+const resist = (d: number) => MAX * (1 - Math.exp(-d / (MAX * 1.6)));
+
+/**
+ * Touch pull-to-refresh that reloads user data + sessions, like the iOS
+ * RefreshControl. Runs on native (non-passive) listeners and writes the
+ * transform straight to the DOM, so dragging never waits on a React render.
+ */
 const PullToRefreshComponent = ({ children }: { children: React.ReactNode }) => {
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const indicatorRef = React.useRef<HTMLDivElement>(null);
+  const spinnerRef = React.useRef<SVGSVGElement>(null);
   const [refreshing, setRefreshing] = React.useState(false);
-  const [pull, setPull] = React.useState(0);
-  const startY = React.useRef<number | null>(null);
+  const refreshingRef = React.useRef(false);
+
   const { user, fetchWithAuth } = useAuth();
   const { updateUserData } = useUser();
   const { saveWorkoutSessions } = useWorkoutSessions();
@@ -35,45 +48,138 @@ const PullToRefreshComponent = ({ children }: { children: React.ReactNode }) => 
     }
   }, [fetchWithAuth, saveWorkoutSessions, updateUserData, user]);
 
-  const onTouchStart = (e: React.TouchEvent) => {
-    startY.current = window.scrollY <= 0 && !refreshing ? e.touches[0].clientY : null;
-  };
-  const onTouchMove = (e: React.TouchEvent) => {
-    if (startY.current === null) return;
-    const delta = e.touches[0].clientY - startY.current;
-    setPull(delta > 0 ? Math.min(delta * 0.5, 110) : 0);
-  };
-  const onTouchEnd = () => {
-    if (startY.current === null) return;
-    startY.current = null;
-    if (pull >= THRESHOLD) {
-      setRefreshing(true);
-      setPull(50);
-      refreshData().finally(() => {
-        setRefreshing(false);
-        setPull(0);
-      });
-    } else {
-      setPull(0);
-    }
-  };
+  const refreshRef = React.useRef(refreshData);
+  React.useEffect(() => {
+    refreshRef.current = refreshData;
+  }, [refreshData]);
+
+  React.useEffect(() => {
+    const root = rootRef.current;
+    const content = contentRef.current;
+    const indicator = indicatorRef.current;
+    const spinner = spinnerRef.current;
+    if (!root || !content || !indicator || !spinner) return;
+
+    let startY: number | null = null;
+    let startX = 0;
+    let pulling = false;
+    let offset = 0;
+    let armed = false;
+
+    const paint = (y: number, animate: boolean) => {
+      offset = y;
+      const t = animate ? "transform .45s var(--ease-ios), opacity .3s" : "none";
+      content.style.transition = t;
+      indicator.style.transition = t;
+      content.style.transform = y ? `translate3d(0, ${y}px, 0)` : "";
+      const p = Math.min(y / THRESHOLD, 1);
+      indicator.style.opacity = String(refreshingRef.current ? 1 : p);
+      indicator.style.transform = `translate3d(0, ${y / 2 - 20}px, 0) scale(${0.6 + 0.4 * p})`;
+      if (!refreshingRef.current) spinner.style.transform = `rotate(${y * 3}deg)`;
+    };
+
+    const onStart = (e: TouchEvent) => {
+      if (
+        refreshingRef.current ||
+        e.touches.length > 1 ||
+        window.scrollY > 0 ||
+        (e.target as Element).closest?.("[data-ptr-ignore]") // sheets/modals own their gestures
+      )
+        return (startY = null);
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      pulling = false;
+      armed = false;
+    };
+
+    const onMove = (e: TouchEvent) => {
+      if (startY === null) return;
+      const dy = e.touches[0].clientY - startY;
+      const dx = e.touches[0].clientX - startX;
+      if (!pulling) {
+        // Decide once: a downward, mostly-vertical drag at the top of the page.
+        if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
+        if (dy <= 0 || Math.abs(dx) > Math.abs(dy) || window.scrollY > 0) return (startY = null);
+        pulling = true;
+      }
+      e.preventDefault(); // we own this gesture: no page scroll / native bounce
+      const y = resist(Math.max(dy, 0));
+      paint(y, false);
+      if (!armed && y >= THRESHOLD) {
+        armed = true;
+        navigator.vibrate?.(8);
+      } else if (armed && y < THRESHOLD) armed = false;
+    };
+
+    const onEnd = () => {
+      if (startY === null) return;
+      startY = null;
+      if (!pulling) return;
+      pulling = false;
+      if (offset >= THRESHOLD) {
+        refreshingRef.current = true;
+        setRefreshing(true);
+        paint(HOLD, true);
+        const started = Date.now();
+        refreshRef.current().finally(() => {
+          const wait = Math.max(0, MIN_SPIN_MS - (Date.now() - started));
+          setTimeout(() => {
+            refreshingRef.current = false;
+            setRefreshing(false);
+            paint(0, true);
+          }, wait);
+        });
+      } else {
+        paint(0, true);
+      }
+    };
+
+    root.addEventListener("touchstart", onStart, { passive: true });
+    root.addEventListener("touchmove", onMove, { passive: false });
+    root.addEventListener("touchend", onEnd);
+    root.addEventListener("touchcancel", onEnd);
+    return () => {
+      root.removeEventListener("touchstart", onStart);
+      root.removeEventListener("touchmove", onMove);
+      root.removeEventListener("touchend", onEnd);
+      root.removeEventListener("touchcancel", onEnd);
+    };
+  }, []);
 
   return (
-    <div
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
-      className="pt-safe pb-tabbar min-h-dvh bg-background px-4"
-    >
+    <div ref={rootRef} className="pt-safe pb-tabbar relative min-h-dvh overflow-x-clip bg-background px-4">
       <div
-        className="flex items-end justify-center overflow-hidden transition-[height] duration-150"
-        style={{ height: pull }}
+        ref={indicatorRef}
+        aria-hidden={!refreshing}
+        role={refreshing ? "status" : undefined}
+        className="pointer-events-none absolute inset-x-0 z-10 flex justify-center opacity-0"
+        style={{ top: "max(env(safe-area-inset-top), 16px)" }}
       >
-        <div className="pb-3" style={{ opacity: Math.min(pull / THRESHOLD, 1) }}>
-          <Spinner />
-        </div>
+        <svg
+          ref={spinnerRef}
+          viewBox="0 0 24 24"
+          width="26"
+          height="26"
+          className={refreshing ? "animate-spin" : undefined}
+        >
+          {Array.from({ length: 8 }, (_, i) => (
+            <rect
+              key={i}
+              x="11"
+              y="2"
+              width="2.2"
+              height="6"
+              rx="1.1"
+              fill="#fff"
+              opacity={0.25 + (i / 8) * 0.75}
+              transform={`rotate(${i * 45} 12 12)`}
+            />
+          ))}
+        </svg>
       </div>
-      {children}
+      <div ref={contentRef}>
+        {children}
+      </div>
     </div>
   );
 };

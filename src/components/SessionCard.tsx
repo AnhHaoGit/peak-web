@@ -26,7 +26,7 @@ export function SessionCard({
   return (
     <Link
       href={`/${session._id}`}
-      className="mb-3 flex flex-row items-center justify-between rounded-3xl border-2 border-primary bg-background/80 p-4 active:opacity-80"
+      className="mb-3 flex flex-row items-center justify-between rounded-3xl border-2 border-primary bg-background/80 p-4 transition-transform duration-200 ease-ios active:scale-[0.98] active:opacity-80"
     >
       <div>
         <p className="font-sans-bold text-xl text-text-primary">{session.name}</p>
@@ -53,7 +53,7 @@ export function SessionCard({
           e.stopPropagation();
           onDelete(session._id);
         }}
-        className="relative mr-2 flex items-center justify-center rounded-full border border-white p-1 after:absolute after:-inset-3"
+        className="relative mr-2 flex items-center justify-center rounded-full border border-white p-1 transition-transform duration-200 after:absolute after:-inset-3 active:scale-75"
       >
         <SymbolView name="multiply" size={10} />
       </button>

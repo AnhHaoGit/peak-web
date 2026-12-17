@@ -59,8 +59,12 @@ const WeeklyStreak = ({ workoutSessions }: { workoutSessions: WorkoutSession[] }
         <span className="font-sans-regular text-xs text-text-secondary">week streak</span>
       </div>
       <div className="flex flex-1 flex-row justify-between">
-        {weekDays.map((day) => (
-          <div key={day.label + day.date.toISOString()} className="flex flex-col items-center gap-1">
+        {weekDays.map((day, i) => (
+          <div
+            key={day.label + day.date.toISOString()}
+            className="stagger flex animate-pop flex-col items-center gap-1"
+            style={{ "--i": i + 2 } as React.CSSProperties}
+          >
             <SymbolView
               name="flame.fill"
               size={20}

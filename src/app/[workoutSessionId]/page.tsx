@@ -277,12 +277,12 @@ export default function WorkoutSessionScreen() {
             </div>
           </div>
           {session.status === "Not started yet" && (
-            <button type="button" onClick={() => handleChangeStatus("In progress")} className="rounded-full bg-white px-5 py-3 active:opacity-70">
+            <button type="button" onClick={() => handleChangeStatus("In progress")} className="rounded-full bg-white px-5 py-3 active:opacity-70 transition-transform duration-200 ease-ios active:scale-95">
               <span className="font-sans-semibold text-lg text-black">Start</span>
             </button>
           )}
           {session.status === "In progress" && (
-            <button type="button" onClick={() => handleChangeStatus("Completed")} className="rounded-full bg-white px-5 py-3 active:opacity-70">
+            <button type="button" onClick={() => handleChangeStatus("Completed")} className="rounded-full bg-white px-5 py-3 active:opacity-70 transition-transform duration-200 ease-ios active:scale-95">
               <span className="font-sans-semibold text-lg text-black">Finish</span>
             </button>
           )}
@@ -336,7 +336,7 @@ export default function WorkoutSessionScreen() {
                   type="button"
                   aria-label="Delete exercise"
                   onClick={() => handleDeleteExercise(exerciseIndex)}
-                  className="flex h-8 w-8 items-center justify-center active:opacity-60"
+                  className="flex h-8 w-8 items-center justify-center active:opacity-60 transition-transform duration-200 ease-ios active:scale-90"
                 >
                   <SymbolView name="multiply" weight="bold" size={18} />
                 </button>
@@ -383,7 +383,7 @@ export default function WorkoutSessionScreen() {
                       type="button"
                       aria-label="Delete set"
                       onClick={() => handleDeleteSet(set.id)}
-                      className="flex w-8 items-center justify-center active:opacity-60"
+                      className="flex w-8 items-center justify-center active:opacity-60 transition-transform duration-200 ease-ios active:scale-90"
                     >
                       <SymbolView name="trash" tintColor="#999" size={15} />
                     </button>
@@ -394,7 +394,7 @@ export default function WorkoutSessionScreen() {
               <button
                 type="button"
                 onClick={handleAddSet}
-                className="mt-3 flex w-[90%] flex-row items-center justify-center gap-2 rounded-full border-2 border-dashed border-primary py-3 active:bg-primary/10"
+                className="mt-3 flex w-[90%] flex-row items-center justify-center gap-2 rounded-full border-2 border-dashed border-primary py-3 active:bg-primary/10 transition-transform duration-200 ease-ios active:scale-[0.98]"
               >
                 <SymbolView name="plus" size={12} />
                 <span className="font-sans-semibold text-text-primary">Add new set</span>
@@ -438,19 +438,19 @@ export default function WorkoutSessionScreen() {
                 type="button"
                 disabled={exerciseIndex === 0}
                 onClick={() => setExerciseIndex((p) => p - 1)}
-                className="flex w-16 flex-row items-center gap-1 active:opacity-60"
+                className="flex w-16 flex-row items-center gap-1 active:opacity-60 transition-transform duration-200 ease-ios active:scale-90"
               >
                 <SymbolView name="chevron.left" tintColor={exerciseIndex === 0 ? "#717171" : "#ffffff"} size={12} weight="bold" />
                 <span className={`font-sans-semibold ${exerciseIndex === 0 ? "text-text-secondary" : "text-text-primary"}`}>Back</span>
               </button>
-              <button type="button" onClick={handleSave} className="rounded-full bg-white px-8 py-3 active:opacity-70">
+              <button type="button" onClick={handleSave} className="rounded-full bg-white px-8 py-3 active:opacity-70 transition-transform duration-200 ease-ios active:scale-95">
                 <span className="font-sans-semibold text-base text-black">Save</span>
               </button>
               <button
                 type="button"
                 disabled={isLast}
                 onClick={() => setExerciseIndex((p) => p + 1)}
-                className="flex w-16 flex-row items-center justify-end gap-1 active:opacity-60"
+                className="flex w-16 flex-row items-center justify-end gap-1 active:opacity-60 transition-transform duration-200 ease-ios active:scale-90"
               >
                 <span className={`font-sans-semibold ${isLast ? "text-text-secondary" : "text-text-primary"}`}>Next</span>
                 <SymbolView name="chevron.right" tintColor={isLast ? "#717171" : "#ffffff"} size={12} weight="bold" />
