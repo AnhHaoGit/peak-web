@@ -1,0 +1,128 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import PullToRefreshComponent from "@/components/PullToRefreshComponent";
+import WeeklyStreak from "@/components/WeeklyStreak";
+import { SessionCard } from "@/components/SessionCard";
+import { Spinner } from "@/components/Spinner";
+import { SymbolView } from "@/components/SymbolView";
+import { BASE_URL } from "@/lib/constants";
+import showToast from "@/lib/toast";
+import { useAuth } from "@/context/auth";
+import { useUser } from "@/context/user";
+import { useWorkoutSessions } from "@/context/workout-sessions";
+
+export default function HomeScreen() {
+  const { user, isLoading, fetchWithAuth } = useAuth();
+  const { userData, updateUserData } = useUser();
+  const { workoutSessions, saveWorkoutSessions, deleteWorkoutSession } = useWorkoutSessions();
+
+  const todaySessions = React.useMemo(() => {
+    const today = new Date();
+    const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    return workoutSessions
+      .filter((s) => {
+        const d = new Date(s.date);
+        return d >= startOfDay && d < endOfDay;
+      })
+      .sort((a, b) => {
+        const dateDiff = new Date(a.date).getTime() - new Date(b.date).getTime();
+        return dateDiff !== 0 ? dateDiff : new Date(a.time).getTime() - new Date(b.time).getTime();
+      });
+  }, [workoutSessions]);
+
+  React.useEffect(() => {
+    if (!user || userData) return;
+    (async () => {
+      try {
+        const response = await fetchWithAuth(`${BASE_URL}/api/database/user`, { method: "GET" });
+        if (!response.ok) throw new Error();
+        updateUserData(await response.json());
+      } catch (error) {
+        console.error("Failed to load user data", error);
+        showToast("errorToast", "Failed to load user data. Check your Internet connection");
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetchWithAuth, user]);
+
+  React.useEffect(() => {
+    if (!user || workoutSessions.length > 0) return;
+    (async () => {
+      try {
+        const response = await fetchWithAuth(`${BASE_URL}/api/database/workout-sessions`, { method: "GET" });
+        if (response.ok) saveWorkoutSessions(await response.json());
+      } catch (error) {
+        console.error("Failed to load workout sessions", error);
+        showToast("errorToast", "Failed to load workout sessions. Check your Internet connection");
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetchWithAuth, user]);
+
+  const handleDeleteWorkoutSession = async (_id: string) => {
+    try {
+      const res = await fetchWithAuth(`${BASE_URL}/api/database/workout-sessions`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ _id }),
+      });
+      if (res.ok) deleteWorkoutSession(_id);
+    } catch (error) {
+      console.error("Failed to delete workout session", error);
+      showToast("errorToast", "Failed to delete workout session. Check your Internet connection");
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center">
+        <Spinner />
+      </div>
+    );
+  }
+  if (!user) return null;
+
+  return (
+    <PullToRefreshComponent>
+      <div className="mb-6 flex h-[25dvh] w-full flex-row items-center justify-between">
+        <div className="flex flex-row items-center gap-4">
+          <div className="flex aspect-square h-[90px] items-center justify-center rounded-full border-2 border-primary bg-background">
+            <div className="flex h-[90%] w-[90%] items-center justify-center rounded-full border-2 bg-primary">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {user.picture && <img src={user.picture} alt="" referrerPolicy="no-referrer" className="h-full w-full rounded-full object-cover" />}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="font-sans-regular text-lg text-text-secondary">Welcome back !</span>
+            <span className="font-sans-bold text-3xl text-text-primary">{user.name}</span>
+          </div>
+        </div>
+        {userData?.routine === "daily" && (
+          <Link href="/add-workout-session" aria-label="Add workout session">
+            <SymbolView name="plus" weight="bold" size={30} />
+          </Link>
+        )}
+      </div>
+
+      <WeeklyStreak workoutSessions={workoutSessions} />
+
+      <div className="w-full">
+        <h2 className="mb-3 font-sans-bold text-2xl text-text-primary">Today&apos;s workout</h2>
+        {todaySessions.length === 0 ? (
+          <div className="rounded-3xl border-2 border-primary bg-background/70 p-4">
+            <p className="font-sans-regular text-text-secondary">
+              No workouts scheduled for today. Create one with the plus button.
+            </p>
+          </div>
+        ) : (
+          todaySessions.map((session) => (
+            <SessionCard key={session._id} session={session} onDelete={handleDeleteWorkoutSession} />
+          ))
+        )}
+      </div>
+    </PullToRefreshComponent>
+  );
+}

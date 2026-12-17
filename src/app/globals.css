@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Same design tokens as the iOS app (peak/global.css) */
+@theme {
+  --color-background: #000000;
+  --color-primary: #181818;
+  --color-accent-1: #ff5050;
+  --color-accent-2: #ff9100;
+  --color-accent-3: #58c5cc;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #717171;
+
+  --font-sans: var(--font-sf-rounded), ui-rounded, system-ui, sans-serif;
+}
+
+html,
+body {
+  background: #000;
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* font-sans-* utilities used by the iOS app's class names */
+@utility font-sans-regular { font-weight: 400; }
+@utility font-sans-medium { font-weight: 500; }
+@utility font-sans-semibold { font-weight: 600; }
+@utility font-sans-bold { font-weight: 700; }
+@utility font-sans-heavy { font-weight: 800; }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* iOS Safari zooms the page when focusing inputs under 16px */
+input, textarea, select { font-size: max(16px, 1em); }
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+.pt-safe { padding-top: max(env(safe-area-inset-top), 16px); }
+/* room for the floating tab bar, like paddingBottom: 180 in the iOS app */
+.pb-tabbar { padding-bottom: calc(max(env(safe-area-inset-bottom), 20px) + 160px); }
