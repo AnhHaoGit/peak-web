@@ -40,6 +40,24 @@ body {
 /* iOS Safari zooms the page when focusing inputs under 16px */
 input, textarea, select { font-size: max(16px, 1em); }
 
+/* iOS Safari draws date/time inputs natively with a fixed minimum width,
+   ignoring width: 100%, so they spill out of the screen. Drop the native
+   look and let them shrink like any other input. */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  color-scheme: dark;
+}
+/* an empty iOS date input collapses to zero height without this */
+input::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.5em;
+}
+
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator {
   filter: invert(1);

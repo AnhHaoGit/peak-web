@@ -157,7 +157,7 @@ export default function AddWorkoutSession() {
                     next.setFullYear(y, m - 1, d);
                     setDate(next);
                   }}
-                  className="rounded-lg bg-primary px-3 py-1.5 text-text-primary [color-scheme:dark]"
+                  className="min-w-0 flex-1 rounded-lg bg-primary px-3 py-1.5 text-text-primary"
                 />
                 <input
                   type="time"
@@ -170,7 +170,7 @@ export default function AddWorkoutSession() {
                     next.setHours(h, min, 0, 0);
                     setTime(next);
                   }}
-                  className="rounded-lg bg-primary px-3 py-1.5 text-text-primary [color-scheme:dark]"
+                  className="min-w-0 flex-1 rounded-lg bg-primary px-3 py-1.5 text-text-primary"
                 />
               </div>
               <p className="font-sans-regular text-text-primary">
